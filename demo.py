@@ -3,18 +3,19 @@
 
 from travesty import TravestyGenerator
 
-def demo_order(order, seed=42):
+
+def demo_order(order: int, seed: int = 42) -> None:
     """Generate sample output for a given order."""
     gen = TravestyGenerator()
     gen.seed = seed
     gen.out_chars = 200
     gen.pat_length = order - 1
-    gen.input_file = 'sample.txt'
+    gen.input_file = "sample.txt"
     gen.verse = False
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"ORDER {order} (pattern length = {order} characters)")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
     gen.clear_freq()
     gen.fill_array()
@@ -29,7 +30,8 @@ def demo_order(order, seed=42):
 
     print("\n")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     print("\nTravesty Generator - Order Comparison Demo")
     print("Source: Hamlet's 'To be or not to be' soliloquy")
 

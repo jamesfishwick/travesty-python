@@ -62,3 +62,6 @@ env/
 # Output files
 output/
 generated/
+
+# Ruff cache
+.ruff_cache/

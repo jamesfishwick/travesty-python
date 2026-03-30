@@ -12,7 +12,7 @@ For order n, the relation of output to input is exactly:
 """
 
 import sys
-from typing import List, Dict
+from typing import Dict, List, Optional
 
 
 class TravestyGenerator:
@@ -21,7 +21,7 @@ class TravestyGenerator:
     MAX_ARRAY_SIZE = 3000  # Maximum number of text chars
     MAX_PAT = 9  # Maximum pattern length
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.big_array: List[str] = []
         self.freq_array: Dict[str, int] = {}
         self.start_skip: Dict[str, int] = {}
@@ -34,6 +34,7 @@ class TravestyGenerator:
         self.near_end: bool = False
         self.total_chars: int = 0
         self.seed: int = 1009
+        self.input_file: str = ""
 
     def random(self) -> float:
         """Simple random number generator from original Pascal."""
@@ -41,40 +42,40 @@ class TravestyGenerator:
         self.seed = (31 * self.seed + 11) % 1009
         return result
 
-    def in_params(self):
+    def in_params(self) -> None:
         """Obtains user's instructions."""
         while True:
             try:
-                self.seed = int(input('Enter a Seed (1..1000) for the randomizer: '))
+                self.seed = int(input("Enter a Seed (1..1000) for the randomizer: "))
                 if 1 <= self.seed <= 1000:
                     break
-                print('Seed must be between 1 and 1000')
+                print("Seed must be between 1 and 1000")
             except ValueError:
-                print('Please enter a valid integer')
+                print("Please enter a valid integer")
 
         while True:
             try:
-                self.out_chars = int(input('Number of characters to be output? '))
+                self.out_chars = int(input("Number of characters to be output? "))
                 if self.out_chars > 0:
                     break
-                print('Must be positive')
+                print("Must be positive")
             except ValueError:
-                print('Please enter a valid integer')
+                print("Please enter a valid integer")
 
         while True:
             try:
-                order = int(input(f'What order? <2-{self.MAX_PAT}>: '))
+                order = int(input(f"What order? <2-{self.MAX_PAT}>: "))
                 if 2 <= order <= self.MAX_PAT:
                     self.pat_length = order - 1
                     break
-                print(f'Order must be between 2 and {self.MAX_PAT}')
+                print(f"Order must be between 2 and {self.MAX_PAT}")
             except ValueError:
-                print('Please enter a valid integer')
+                print("Please enter a valid integer")
 
         while True:
-            in_file = input('Name of input file? ')
+            in_file = input("Name of input file? ")
             try:
-                with open(in_file, 'r', encoding='utf-8', errors='ignore') as f:
+                with open(in_file, encoding="utf-8", errors="ignore"):
                     # Just test if we can open it
                     pass
                 self.input_file = in_file
@@ -82,31 +83,31 @@ class TravestyGenerator:
             except FileNotFoundError:
                 print(f'File "{in_file}" not found. Please try again.')
 
-        response = input('Prose or Verse? <p/v>: ').lower()
-        self.verse = response == 'v'
+        response = input("Prose or Verse? <p/v>: ").lower()
+        self.verse = response == "v"
 
-    def clear_freq(self):
+    def clear_freq(self) -> None:
         """Clears frequency array."""
         self.freq_array = {}
 
-    def fill_array(self):
+    def fill_array(self) -> None:
         """
         Moves textfile from disk into big_array, cleaning it up and
         reducing any run of blanks to one blank. Then copies to end of
         array a string of its opening characters as long as the pattern,
         in effect wrapping the end to the beginning.
         """
-        with open(self.input_file, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(self.input_file, encoding="utf-8", errors="ignore") as f:
             text = f.read()
 
         # Cleanup: convert CR, LF, TAB to spaces
-        text = text.replace('\r', ' ').replace('\n', ' ').replace('\t', ' ')
+        text = text.replace("\r", " ").replace("\n", " ").replace("\t", " ")
 
         # Reduce multiple spaces to single space
         cleaned = []
         prev_blank = False
         for ch in text:
-            if ch == ' ':
+            if ch == " ":
                 if not prev_blank:
                     cleaned.append(ch)
                     prev_blank = True
@@ -121,8 +122,8 @@ class TravestyGenerator:
         self.total_chars = len(self.big_array)
 
         # Ensure ends with space
-        if self.big_array and self.big_array[-1] != ' ':
-            self.big_array.append(' ')
+        if self.big_array and self.big_array[-1] != " ":
+            self.big_array.append(" ")
             self.total_chars += 1
 
         # Copy front to back for wraparound
@@ -131,24 +132,24 @@ class TravestyGenerator:
                 self.big_array.append(self.big_array[i])
 
         self.total_chars = len(self.big_array)
-        print(f'Characters read, plus wraparound = {self.total_chars:4}')
+        print(f"Characters read, plus wraparound = {self.total_chars:4}")
 
-    def first_pattern(self):
+    def first_pattern(self) -> None:
         """
         The first n-1 characters of the input file are placed in the
         Pattern array. The Pattern is written at the head of output.
         """
-        self.pattern = self.big_array[:self.pat_length]
+        self.pattern = self.big_array[: self.pat_length]
         self.char_count = self.pat_length
         self.near_end = False
 
         if self.verse:
-            print(' ', end='')  # Align first line
+            print(" ", end="")  # Align first line
 
         for ch in self.pattern:
-            print(ch, end='')
+            print(ch, end="")
 
-    def init_skip(self):
+    def init_skip(self) -> None:
         """
         The i-th entry of skip_array contains the smallest index j > i
         such that big_array[j] = big_array[i]. Thus skip_array links
@@ -166,7 +167,7 @@ class TravestyGenerator:
             self.skip_array[j] = self.start_skip.get(ch, self.total_chars + 1)
             self.start_skip[ch] = j
 
-    def match(self):
+    def match(self) -> None:
         """
         Checks big_array for strings that match pattern; for each match
         found, notes following character and increments its count in
@@ -199,13 +200,13 @@ class TravestyGenerator:
             else:
                 break
 
-    def write_character(self):
+    def write_character(self) -> Optional[str]:
         """
         The next character is written. It is chosen at random from
         characters accumulated in freq_array during last scan of input.
         """
         if not self.freq_array:
-            return
+            return None
 
         # Sum counts in freq_array
         total = sum(self.freq_array.values())
@@ -223,8 +224,8 @@ class TravestyGenerator:
             new_char = list(self.freq_array.keys())[0]
 
         # Write character (skip pipe character)
-        if new_char != '|':
-            print(new_char, end='')
+        if new_char != "|":
+            print(new_char, end="")
 
         self.char_count += 1
 
@@ -232,18 +233,18 @@ class TravestyGenerator:
         if self.char_count % 50 == 0:
             self.near_end = True
 
-        if self.verse and new_char == '|':
+        if self.verse and new_char == "|":
             print()  # New line
 
-        if self.near_end and new_char == ' ':
+        if self.near_end and new_char == " ":
             print()
             if self.verse:
-                print('     ', end='')
+                print("     ", end="")
             self.near_end = False
 
         return new_char
 
-    def new_pattern(self, new_char: str):
+    def new_pattern(self, new_char: str) -> None:
         """
         Removes the first character of the pattern and appends the
         character just printed. freq_array is zeroed in preparation
@@ -252,7 +253,7 @@ class TravestyGenerator:
         self.pattern = self.pattern[1:] + [new_char]
         self.clear_freq()
 
-    def run(self):
+    def run(self) -> None:
         """Main program execution."""
         self.clear_freq()
         self.in_params()
@@ -263,23 +264,24 @@ class TravestyGenerator:
         while self.char_count < self.out_chars:
             self.match()
             new_char = self.write_character()
-            self.new_pattern(new_char)
+            if new_char:
+                self.new_pattern(new_char)
 
         print()  # Final newline
 
 
-def main():
+def main() -> None:
     """Entry point for the travesty generator."""
     generator = TravestyGenerator()
     try:
         generator.run()
     except KeyboardInterrupt:
-        print('\n\nInterrupted by user.')
+        print("\n\nInterrupted by user.")
         sys.exit(0)
     except Exception as e:
-        print(f'\n\nError: {e}', file=sys.stderr)
+        print(f"\n\nError: {e}", file=sys.stderr)
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
