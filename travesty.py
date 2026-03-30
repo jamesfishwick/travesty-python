@@ -178,19 +178,19 @@ class TravestyGenerator:
         ch1 = self.pattern[0]
         i = self.start_skip.get(ch1, self.total_chars + 1) - 1
 
-        while i <= self.total_chars - self.pat_length - 1:
+        while i + self.pat_length + 1 < self.total_chars:
             j = 0
             found = True
 
             while found and j < self.pat_length:
-                if self.big_array[i + j] != self.pattern[j]:
+                if self.big_array[i + j + 1] != self.pattern[j]:
                     found = False
                 else:
                     j += 1
 
             if found:
                 # Note next char and increment freq_array
-                nxt_ch = self.big_array[i + self.pat_length]
+                nxt_ch = self.big_array[i + self.pat_length + 1]
                 self.freq_array[nxt_ch] = self.freq_array.get(nxt_ch, 0) + 1
 
             # Skip to next matching position
