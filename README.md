@@ -73,17 +73,22 @@ For poetry writing, try **order 5-6** for the sweet spot between coherence and c
 ## Preparing Input Text
 
 ### Prose Mode
+
 Any plain text file works. The program automatically:
+
 - Converts tabs, carriage returns, and line feeds to spaces
 - Reduces multiple spaces to single spaces
 
 ### Verse Mode
+
 For poetry that respects line structure:
+
 1. Add `|` at the end of each line in your input
 2. Select "v" when prompted for Prose/Verse
 3. Output will break at original line boundaries
 
 Example input for verse mode:
+
 ```
 To be, or not to be, that is the question:|
 Whether 'tis nobler in the mind to suffer|
@@ -136,6 +141,7 @@ python travesty.py
 ## Original Source
 
 This is a faithful translation of the Pascal program published in:
+
 - Kenner, Hugh and O'Rourke, Joseph. "A Travesty Generator for Micros." _Byte Magazine_, November 1984.
 
 ## License
@@ -145,4 +151,4 @@ This translation maintains the spirit of the original 1984 publication. The algo
 ## Further Reading
 
 - Hayes, Brian. "A Progress Report on the Fine Art of Turning Literature into Drivel." _Scientific American_, November 1983.
-- Original article: https://archive.org/details/byte-magazine-1984-11/page/n129
+- Original article: <https://archive.org/details/byte-magazine-1984-11/page/n129>
